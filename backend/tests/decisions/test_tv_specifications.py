@@ -54,7 +54,7 @@ class Prioritize:
     def remote(self, numbers: list[int] | list[Episode], quality, age: int = 0, size: int = 0, protocol: str = "usenet", indexer_priority: int = 25) -> RemoteEpisode:  # type: ignore[no-untyped-def]
         eps = [n if isinstance(n, Episode) else self.episode(n) for n in numbers]
         r = remote(self.series, eps, quality)
-        r.release = release(publish_date=datetime.now(UTC) - timedelta(days=age), size=size, download_protocol=protocol, indexer_priority=indexer_priority, title="Series.Title.S01E01")
+        r.release = release(publish_date=datetime.now(UTC) - timedelta(days=age, seconds=1), size=size, download_protocol=protocol, indexer_priority=indexer_priority, title="Series.Title.S01E01")
         return r
 
     def ordered(self, *remotes: RemoteEpisode) -> list[RemoteEpisode]:

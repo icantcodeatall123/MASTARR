@@ -169,7 +169,8 @@ class Prioritize:
         p = profile(items=default_qualities(), format_items=FORMATS.sample_format_items(FORMAT_1.name, FORMAT_2.name), min_format_score=0)
         # Builder<Movie>.CreateNew() gives every movie Id 1, so they are prioritized as one movie.
         movie = Movie(id=1, quality_profile=p, metadata=MovieMetadata(title="A Movie", runtime=runtime))
-        report = release(publish_date=datetime.now(UTC) - timedelta(days=age), size=size, download_protocol=protocol, title="A Movie 1998", indexer_priority=indexer_priority)
+        # a second more, or releases exactly a day old land on both sides of the 24-hour step
+        report = release(publish_date=datetime.now(UTC) - timedelta(days=age, seconds=1), size=size, download_protocol=protocol, title="A Movie 1998", indexer_priority=indexer_priority)
         return RemoteMovie(movie=movie, parsed=parsed(quality), release=report, custom_formats=[], custom_format_score=0)
 
     def first(self, *remotes: RemoteMovie) -> RemoteMovie:

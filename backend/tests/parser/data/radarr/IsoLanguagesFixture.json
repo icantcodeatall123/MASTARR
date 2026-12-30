@@ -1,0 +1,353 @@
+{
+ "source": "reference/Radarr/src/NzbDrone.Core.Test/ParserTests/IsoLanguagesFixture.cs",
+ "methods": {
+  "should_return_iso_language_for_English": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "en"
+     ]
+    },
+    {
+     "args": [
+      "eng"
+     ]
+    },
+    {
+     "args": [
+      "en-US"
+     ]
+    },
+    {
+     "args": [
+      "en-GB"
+     ]
+    }
+   ],
+   "attributes": [
+    "TestFixture"
+   ]
+  },
+  "unknown_or_invalid_code_should_return_null": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "enus"
+     ]
+    },
+    {
+     "args": [
+      "enusa"
+     ]
+    },
+    {
+     "args": [
+      "wo"
+     ]
+    },
+    {
+     "args": [
+      "fr-CA"
+     ]
+    }
+   ]
+  },
+  "should_return_portuguese": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "pt"
+     ]
+    },
+    {
+     "args": [
+      "por"
+     ]
+    },
+    {
+     "args": [
+      "pt-PT"
+     ]
+    }
+   ]
+  },
+  "should_not_return_portuguese": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "de-AU"
+     ]
+    }
+   ]
+  },
+  "should_return_telugu": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "te"
+     ]
+    },
+    {
+     "args": [
+      "tel"
+     ]
+    },
+    {
+     "args": [
+      "te-IN"
+     ]
+    }
+   ]
+  },
+  "should_return_afrikaans": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "af"
+     ]
+    },
+    {
+     "args": [
+      "afr"
+     ]
+    },
+    {
+     "args": [
+      "af-ZA"
+     ]
+    }
+   ]
+  },
+  "should_return_marathi": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "mr"
+     ]
+    },
+    {
+     "args": [
+      "mar"
+     ]
+    },
+    {
+     "args": [
+      "mr-IN"
+     ]
+    }
+   ]
+  },
+  "should_return_tagalog": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "tl"
+     ]
+    },
+    {
+     "args": [
+      "tgl"
+     ]
+    },
+    {
+     "args": [
+      "tl-PH"
+     ]
+    }
+   ]
+  },
+  "should_return_urdu": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ur"
+     ]
+    },
+    {
+     "args": [
+      "urd"
+     ]
+    },
+    {
+     "args": [
+      "ur-PK"
+     ]
+    }
+   ]
+  },
+  "should_return_romansh": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "rm"
+     ]
+    },
+    {
+     "args": [
+      "roh"
+     ]
+    },
+    {
+     "args": [
+      "rm-CH"
+     ]
+    }
+   ]
+  },
+  "should_return_mongolian": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "mn"
+     ]
+    },
+    {
+     "args": [
+      "mon"
+     ]
+    },
+    {
+     "args": [
+      "khk"
+     ]
+    },
+    {
+     "args": [
+      "mvf"
+     ]
+    },
+    {
+     "args": [
+      "mn-Cyrl"
+     ]
+    }
+   ]
+  },
+  "should_return_bengali": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "bn"
+     ]
+    },
+    {
+     "args": [
+      "ben"
+     ]
+    },
+    {
+     "args": [
+      "bn-BD"
+     ]
+    },
+    {
+     "args": [
+      "bn-IN"
+     ]
+    }
+   ]
+  },
+  "should_return_georgian": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ka"
+     ]
+    },
+    {
+     "args": [
+      "geo"
+     ]
+    },
+    {
+     "args": [
+      "kat"
+     ]
+    },
+    {
+     "args": [
+      "ka-GE"
+     ]
+    }
+   ]
+  }
+ }
+}

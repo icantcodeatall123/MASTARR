@@ -101,6 +101,12 @@ def adapt(db: Session, mounts: list[dict[str, Any]]) -> list[str]:
     if shares:
         db.execute(text("delete from nas_shares"))
         done.append("NAS shares are Windows' own drives now: " + ", ".join(f"{s}:\\" for s in shares))
+    # once a day was the check's usual time while updating was done by hand; the app updates itself
+    row = db.execute(text("select value from settings where key = 'schedules'")).scalar()
+    schedules = json.loads(row) if isinstance(row, str) else row
+    if schedules and schedules.get("update_check") == 86400:
+        db.execute(text("update settings set value = :value where key = 'schedules'"), {"value": json.dumps({**schedules, "update_check": 3600})})
+        done.append("updates are looked for every hour")
     # NAS drives not connected at this moment aren't an error: a sleeping NAS, or a drive mapped at sign-in
     done += [f"check that {m.new} is connected: it isn't there now" for m in movers if not os.path.isdir(m.new)]
     return done

@@ -1,0 +1,602 @@
+{
+ "source": "reference/Radarr/src/NzbDrone.Core.Test/ParserTests/SlugParserFixture.cs",
+ "methods": {
+  "should_replace_accents": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    },
+    {
+     "name": "result",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "tèst",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "têst",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "tëst",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "tËst",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "áccent",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "àccent",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "âccent",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "Äccent",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "åccent",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "acceñt",
+      "accent"
+     ]
+    },
+    {
+     "args": [
+      "ßtest",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "œtest",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "Œtest",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "Øtest",
+      "test"
+     ]
+    }
+   ],
+   "attributes": [
+    "TestFixture"
+   ]
+  },
+  "should_replace_special_characters": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "Test'Result"
+     ]
+    },
+    {
+     "args": [
+      "Test$Result"
+     ]
+    },
+    {
+     "args": [
+      "Test(Result"
+     ]
+    },
+    {
+     "args": [
+      "Test)Result"
+     ]
+    },
+    {
+     "args": [
+      "Test*Result"
+     ]
+    },
+    {
+     "args": [
+      "Test?Result"
+     ]
+    },
+    {
+     "args": [
+      "Test/Result"
+     ]
+    },
+    {
+     "args": [
+      "Test=Result"
+     ]
+    },
+    {
+     "args": [
+      "Test\\Result"
+     ]
+    }
+   ]
+  },
+  "should_lowercase_capitals": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ThIS IS A MiXeD CaSe SensItIvE ValUe"
+     ]
+    }
+   ]
+  },
+  "should_trim_trailing_dashes_and_underscores": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "test----"
+     ]
+    },
+    {
+     "args": [
+      "test____"
+     ]
+    },
+    {
+     "args": [
+      "test-_--_"
+     ]
+    }
+   ]
+  },
+  "should_replace_spaces_with_dash": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "test result"
+     ]
+    },
+    {
+     "args": [
+      "test     result"
+     ]
+    }
+   ]
+  },
+  "should_replace_double_occurence": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    },
+    {
+     "name": "result",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "test     result",
+      "test-result"
+     ]
+    },
+    {
+     "args": [
+      "test-----result",
+      "test-result"
+     ]
+    },
+    {
+     "args": [
+      "test_____result",
+      "test_result"
+     ]
+    }
+   ]
+  },
+  "should_replace_special_characters_with_dash_when_enabled": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "Test'Result"
+     ]
+    },
+    {
+     "args": [
+      "Test$Result"
+     ]
+    },
+    {
+     "args": [
+      "Test(Result"
+     ]
+    },
+    {
+     "args": [
+      "Test)Result"
+     ]
+    },
+    {
+     "args": [
+      "Test*Result"
+     ]
+    },
+    {
+     "args": [
+      "Test?Result"
+     ]
+    },
+    {
+     "args": [
+      "Test/Result"
+     ]
+    },
+    {
+     "args": [
+      "Test=Result"
+     ]
+    },
+    {
+     "args": [
+      "Test\\Result"
+     ]
+    }
+   ]
+  },
+  "should__not_replace_special_characters_with_dash_when_disabled": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "Test'Result"
+     ]
+    },
+    {
+     "args": [
+      "Test$Result"
+     ]
+    },
+    {
+     "args": [
+      "Test(Result"
+     ]
+    },
+    {
+     "args": [
+      "Test)Result"
+     ]
+    },
+    {
+     "args": [
+      "Test*Result"
+     ]
+    },
+    {
+     "args": [
+      "Test?Result"
+     ]
+    },
+    {
+     "args": [
+      "Test/Result"
+     ]
+    },
+    {
+     "args": [
+      "Test=Result"
+     ]
+    },
+    {
+     "args": [
+      "Test\\Result"
+     ]
+    }
+   ]
+  },
+  "should_trim_trailing_dashes_and_underscores_based_on_list": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    },
+    {
+     "name": "trimList",
+     "type": "string"
+    },
+    {
+     "name": "result",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "test----",
+      "-_",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "test____",
+      "-_",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_",
+      "-_",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "test----",
+      "-",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "test____",
+      "-",
+      "test____"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_",
+      "-",
+      "test-_-_"
+     ]
+    },
+    {
+     "args": [
+      "test----",
+      "_",
+      "test----"
+     ]
+    },
+    {
+     "args": [
+      "test____",
+      "_",
+      "test"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_",
+      "_",
+      "test-_-"
+     ]
+    },
+    {
+     "args": [
+      "test----",
+      "",
+      "test----"
+     ]
+    },
+    {
+     "args": [
+      "test____",
+      "",
+      "test____"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_",
+      "",
+      "test-_-_"
+     ]
+    }
+   ]
+  },
+  "should_replace_duplicate_characters_based_on_list": {
+   "params": [
+    {
+     "name": "input",
+     "type": "string"
+    },
+    {
+     "name": "deduplicateChars",
+     "type": "string"
+    },
+    {
+     "name": "result",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "test----result",
+      "-_",
+      "test-result"
+     ]
+    },
+    {
+     "args": [
+      "test____result",
+      "-_",
+      "test_result"
+     ]
+    },
+    {
+     "args": [
+      "test_-_-result",
+      "-_",
+      "test-result"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_result",
+      "-_",
+      "test_result"
+     ]
+    },
+    {
+     "args": [
+      "test----result",
+      "-",
+      "test-result"
+     ]
+    },
+    {
+     "args": [
+      "test____result",
+      "-",
+      "test____result"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_result",
+      "-",
+      "test-_-_result"
+     ]
+    },
+    {
+     "args": [
+      "test----result",
+      "_",
+      "test----result"
+     ]
+    },
+    {
+     "args": [
+      "test____result",
+      "_",
+      "test_result"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_result",
+      "_",
+      "test-_-_result"
+     ]
+    },
+    {
+     "args": [
+      "test----result",
+      "",
+      "test----result"
+     ]
+    },
+    {
+     "args": [
+      "test____result",
+      "",
+      "test____result"
+     ]
+    },
+    {
+     "args": [
+      "test-_-_result",
+      "",
+      "test-_-_result"
+     ]
+    }
+   ]
+  },
+  "should_handle_null_trim_parameters": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_handle_null_dedupe_parameters": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_handle_empty_trim_parameters": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_handle_empty_dedupe_parameters": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  }
+ }
+}

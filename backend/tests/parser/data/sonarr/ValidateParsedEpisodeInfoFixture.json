@@ -1,0 +1,40 @@
+{
+ "source": "reference/Sonarr/src/NzbDrone.Core.Test/ParserTests/ValidateParsedEpisodeInfoFixture.cs",
+ "methods": {
+  "Setup": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "SetUp"
+   ]
+  },
+  "should_return_true_if_episode_info_is_not_daily": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_return_true_if_episode_info_is_daily_for_daily_series": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_return_false_if_episode_info_is_daily_for_standard_series": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_log_warning_if_warnIfInvalid_is_false": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  }
+ }
+}

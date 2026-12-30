@@ -1,0 +1,30 @@
+{
+ "source": "reference/Sonarr/src/NzbDrone.Core.Test/ParserTests/HashedReleaseFixture.cs",
+ "methods": {
+  "should_properly_parse_hashed_releases": {
+   "params": [
+    {
+     "name": "path",
+     "type": "string"
+    },
+    {
+     "name": "title",
+     "type": "string"
+    },
+    {
+     "name": "quality",
+     "type": "Quality"
+    },
+    {
+     "name": "releaseGroup",
+     "type": "string"
+    }
+   ],
+   "cases": [],
+   "attributes": [
+    "Test",
+    "TestCaseSource(nameof(HashedReleaseParserCases))"
+   ]
+  }
+ }
+}

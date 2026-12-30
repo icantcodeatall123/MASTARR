@@ -1,0 +1,54 @@
+{
+ "source": "reference/Sonarr/src/NzbDrone.Core.Test/ParserTests/ReleaseComparerFixture.cs",
+ "methods": {
+  "should_not_match_release_from_another_indexer_with_near_published_date": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_match_release_from_another_indexer_with_identical_published_date": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_match_same_indexer_with_identical_published_date": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_match_same_indexer_when_published_date_differs": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_match_same_indexer_when_item_has_no_published_date": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_match_item_without_indexer_with_identical_published_date": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_match_item_without_indexer_when_published_date_differs": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "source": "reference/Sonarr/src/NzbDrone.Core.Test/ParserTests/ParsedEpisodeInfoFixture.cs",
+ "methods": {
+  "should_be_possible_scene_season_special_for_e00_in_a_regular_season": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "TestFixture",
+    "Test"
+   ]
+  },
+  "should_not_be_possible_scene_season_special_in_season_zero": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_be_possible_scene_season_special_without_a_season": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_not_be_possible_special_episode_without_a_season_or_series_title": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_be_possible_special_episode_in_season_zero_without_series_title": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  },
+  "should_format_full_season": {
+   "params": [
+    {
+     "name": "seasonNumbers",
+     "type": "int[]"
+    },
+    {
+     "name": "expected",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      [
+       1,
+       2,
+       3
+      ],
+      "Season 01-03"
+     ]
+    },
+    {
+     "args": [
+      [
+       2
+      ],
+      "Season 02"
+     ]
+    },
+    {
+     "args": [
+      [],
+      "[Unknown Season]"
+     ]
+    }
+   ]
+  },
+  "should_format_episode_with_first_season": {
+   "params": [],
+   "cases": [],
+   "attributes": [
+    "Test"
+   ]
+  }
+ }
+}

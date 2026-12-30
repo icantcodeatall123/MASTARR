@@ -1,8 +1,8 @@
 reference/
 
 .env
-config/
-data/
+/config/
+/data/
 
 __pycache__/
 *.pyc
@@ -25,7 +25,7 @@ dist/
 .impeccable/
 
 # media next to docker-compose.yml (DATA_PATH default)
-media/
+/media/
 # backups of .env
 .env.*
 !.env.example

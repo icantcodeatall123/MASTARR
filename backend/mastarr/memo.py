@@ -44,7 +44,7 @@ def cached[T](key: str, compute: Callable[[], T], ttl: float, *, library: bool =
 
 def _fresh(key: str, ttl: float, library: bool) -> tuple[float, int, Any] | None:
     hit = _kept.get(key)
-    if hit is None or time.monotonic() - hit[0] > ttl or (library and hit[1] != library_cache.generation()):
+    if hit is None or time.monotonic() - hit[0] >= ttl or (library and hit[1] != library_cache.generation()):
         return None
     return hit
 

@@ -1,0 +1,228 @@
+{
+ "source": "reference/Sonarr/src/NzbDrone.Core.Test/ParserTests/IsoLanguagesFixture.cs",
+ "methods": {
+  "should_return_iso_language_for_English": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "en"
+     ]
+    },
+    {
+     "args": [
+      "eng"
+     ]
+    },
+    {
+     "args": [
+      "en-US"
+     ]
+    },
+    {
+     "args": [
+      "en-GB"
+     ]
+    }
+   ],
+   "attributes": [
+    "TestFixture"
+   ]
+  },
+  "unknown_or_invalid_code_should_return_null": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "enus"
+     ]
+    },
+    {
+     "args": [
+      "enusa"
+     ]
+    },
+    {
+     "args": [
+      "wo"
+     ]
+    },
+    {
+     "args": [
+      "fr-CA"
+     ]
+    }
+   ]
+  },
+  "should_return_portuguese": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "pt"
+     ]
+    },
+    {
+     "args": [
+      "por"
+     ]
+    },
+    {
+     "args": [
+      "pt-PT"
+     ]
+    }
+   ]
+  },
+  "should_not_return_portuguese": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "de-AU"
+     ]
+    }
+   ]
+  },
+  "should_lookup_cze_via_alternate_iso_code_mapping": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "cze"
+     ]
+    }
+   ]
+  },
+  "should_return_urdu": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ur"
+     ]
+    },
+    {
+     "args": [
+      "urd"
+     ]
+    },
+    {
+     "args": [
+      "ur-PK"
+     ]
+    }
+   ]
+  },
+  "should_return_romansh": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "rm"
+     ]
+    },
+    {
+     "args": [
+      "roh"
+     ]
+    },
+    {
+     "args": [
+      "rm-CH"
+     ]
+    }
+   ]
+  },
+  "should_return_georgian": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ka"
+     ]
+    },
+    {
+     "args": [
+      "geo"
+     ]
+    },
+    {
+     "args": [
+      "kat"
+     ]
+    },
+    {
+     "args": [
+      "ka-GE"
+     ]
+    }
+   ]
+  },
+  "should_return_irish": {
+   "params": [
+    {
+     "name": "isoCode",
+     "type": "string"
+    }
+   ],
+   "cases": [
+    {
+     "args": [
+      "ga"
+     ]
+    },
+    {
+     "args": [
+      "gle"
+     ]
+    },
+    {
+     "args": [
+      "ga-IE"
+     ]
+    }
+   ]
+  }
+ }
+}

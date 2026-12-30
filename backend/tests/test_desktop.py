@@ -136,6 +136,7 @@ def _container_config(folder: Path) -> None:
         db.add(RootFolderRow(path="/data/TV", media_type="tv"))
         db.add(NasShareRow(letter="M", protocol="smb", host="192.168.1.50", share="media", username="", options="", enabled=True))
         db.add(DownloadClientRow(name="qBittorrent", implementation="QBittorrent", settings=client))
+        db.execute(text("insert into settings (key, value, updated_at) values ('schedules', :value, '2026-01-01 00:00:00')"), {"value": json.dumps({"update_check": 86400, "backup": 7200})})
         db.execute(
             text(
                 "insert into remote_path_mappings (host, remote_path, local_path) values"
@@ -188,6 +189,7 @@ def test_moving_in_from_docker(tmp_path: Path, docker: list[str]) -> None:
         assert json.loads(db.execute(text("select settings from download_clients")).scalar_one())["host"] == "localhost"
         assert [tuple(r) for r in db.execute(text("select host, remote_path, local_path from remote_path_mappings"))] == [("localhost", "D:\\Downloads\\", "M:\\downloads\\")]
         assert db.execute(text("select count(*) from nas_shares")).scalar_one() == 0
+        assert json.loads(db.execute(text("select value from settings where key = 'schedules'")).scalar_one()) == {"update_check": 3600, "backup": 7200}
     engine.dispose()
 
 

@@ -9,6 +9,7 @@ import { Screensaver } from "@/components/layout/Extras";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
+import { UpdateReady } from "@/components/system/UpdateReady";
 import { usePrefetching } from "@/lib/prefetch";
 import { useRealtime } from "@/lib/realtime";
 
@@ -96,6 +97,7 @@ export function AppShell() {
         <Sidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar />
+          <UpdateReady />
           <main className="w-full min-w-0 flex-1 px-4 pt-7 pb-24 sm:px-6 md:pb-12 lg:px-8">
             <PageBoundary resetKey={location.key}>
               <PageGate path={location.pathname}>

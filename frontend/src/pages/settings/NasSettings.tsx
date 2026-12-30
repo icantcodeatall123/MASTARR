@@ -19,7 +19,7 @@ import { WindowsDrivesDialog } from "@/pages/settings/WindowsDrives";
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 function useShares() {
-  return useQuery({ queryKey: ["nas"], queryFn: () => api<{ available: boolean; shares: NasShare[] }>("/nas") });
+  return useQuery({ queryKey: ["nas"], queryFn: () => api<{ available: boolean; windows: boolean; shares: NasShare[] }>("/nas") });
 }
 
 function sourceOf(s: { protocol: string; host: string; share: string }): string {
@@ -292,13 +292,15 @@ export function NasSection() {
         <Card className="flex items-start gap-3 p-4 text-sm">
           <Server className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
           <p className="text-muted-foreground">
-            NAS shares need Mastarr's Docker image, started with docker-compose.yml.
+            {data.windows
+              ? "On Windows, Mastarr uses the drives and network folders Windows is connected to. Add M:\\Movies or \\\\nas\\media\\Movies as a root folder."
+              : "NAS shares need Mastarr's Docker image, started with docker-compose.yml."}
           </p>
         </Card>
       )}
       {isLoading ? (
         <Skeleton className="h-40 rounded-xl" />
-      ) : shares.length === 0 ? (
+      ) : data?.windows && shares.length === 0 ? null : shares.length === 0 ? (
         <EmptyState
           icon={HardDrive}
           title="No NAS Shares Yet"

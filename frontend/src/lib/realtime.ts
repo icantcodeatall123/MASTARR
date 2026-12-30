@@ -6,7 +6,7 @@ import { EXTRAS_KEY, type Extras, isGigawatts } from "@/lib/extras";
 import { LIVE_KEY, type LiveSnapshot } from "@/lib/live";
 import { upsertCommand } from "@/lib/movies";
 import { appendSample, THROUGHPUT_KEY, type ThroughputPoint, type ThroughputSeries } from "@/lib/throughput";
-import type { AppNotification, CommandInfo, HealthItem, QueueSnapshot } from "@/lib/types";
+import type { AppNotification, CommandInfo, HealthItem, QueueSnapshot, UpdateStatus } from "@/lib/types";
 
 /**
  * One EventSource per tab, connected to /api/v1/events. Events update the TanStack Query
@@ -95,6 +95,7 @@ export function useRealtime(enabled: boolean) {
     };
     source.onerror = () => setState(source.readyState === EventSource.CLOSED ? "closed" : "connecting");
 
+    on<UpdateStatus>("updates.changed", (data) => qc.setQueryData(["system", "updates"], data));
     on("task.status", () => qc.invalidateQueries({ queryKey: ["system", "tasks"] }));
     // the sidebar's live line: what's running and what finished last
     on<LiveSnapshot>("live.updated", (data) => qc.setQueryData(LIVE_KEY, data));

@@ -7,7 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import FileResponse
-from mastarr import backups, settings, updates
+from mastarr import backups, desktop, settings, updates
 from mastarr.auth.deps import Principal, require_admin
 from mastarr.core.config import get_env
 from mastarr.db import get_db
@@ -127,6 +127,10 @@ async def save_update_settings(body: UpdateSettingsIn, _: Principal = Depends(re
 
     def save(db: Session) -> None:
         value = settings.get(db, UpdateSettings)
+        if desktop.enabled():  # it only updates from the repository it was built from
+            value.prereleases = body.prereleases
+            settings.save(db, value)
+            return
         changed = value.repository != repository
         value.repository, value.prereleases = repository, body.prereleases
         if changed:
@@ -136,6 +140,20 @@ async def save_update_settings(body: UpdateSettingsIn, _: Principal = Depends(re
 
     await db_call(save)
     return await updates.check()
+
+
+class Installing(BaseModel):
+    version: str
+    restarting: bool = True
+
+
+@router.post("/updates/install", response_model=Installing)
+def install_update(_: Principal = Depends(require_admin)) -> Installing:
+    """The Windows app: restart into the update that's downloaded."""
+    try:
+        return Installing(version=updates.install())
+    except updates.UpdateError as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
 
 
 @router.post("/updates/check")

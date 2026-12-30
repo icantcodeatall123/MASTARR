@@ -9,7 +9,7 @@ once it's done (a marker file says so, which also tells a half-finished folder f
 After the import the unpacked folder is deleted.
 
 RAR and 7-Zip go through an unpacker on the system: `unar` (The Unarchiver: RAR 1.5 to 5, volumes, 7-Zip; in the
-Docker image), else `unrar`, `7z` or `bsdtar`. ZIP needs none. Tests replace `run` (the unpacker call) and `which`.
+Docker image), else `unrar`, `7z` (the Windows app brings its own) or `bsdtar`. ZIP needs none. Tests replace `run` (the unpacker call) and `which`.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
-from mastarr import live
+from mastarr import desktop, live
 from mastarr.core import disk
 from mastarr.core.paths import path_key
 from mastarr.mediafiles import archives
@@ -79,7 +79,7 @@ which: Callable[[str], str | None] = shutil.which
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT, check=False)
+    return subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=TIMEOUT, check=False)
 
 
 def destination(folder: str) -> str:
@@ -255,7 +255,7 @@ def _command(archive: str, target: str) -> list[str] | None:
         return [exe, "-o", target, "-f", "-D", "-q", "-p", "", archive]
     if exe := which("unrar"):
         return [exe, "x", "-o+", "-p-", "-y", "-idq", archive, target + os.sep]
-    if exe := which("7z") or which("7zz"):
+    if exe := which("7z") or which("7zz") or desktop.tool("7z.exe"):
         return [exe, "x", "-y", "-p", f"-o{target}", archive]
     if exe := which("bsdtar"):
         return [exe, "-xf", archive, "-C", target]

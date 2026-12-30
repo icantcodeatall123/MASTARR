@@ -3,6 +3,8 @@ import { ArchiveRestore, CheckCircle2, Copy, DatabaseBackup, Download, ExternalL
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/layout/shared";
+import { Restarting } from "@/components/system/Restarting";
+import { useInstallUpdate } from "@/components/system/UpdateReady";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -18,42 +20,6 @@ const KIND_LABEL: Record<BackupItem["kind"], string> = {
   "before a restore": "Before a restore",
   other: "Other",
 };
-
-/** After a restore Mastarr stops and Docker starts it again: wait for it to answer, then load the page afresh. */
-function Restarting() {
-  useEffect(() => {
-    let canceled = false;
-    const started = Date.now();
-    const poll = async () => {
-      while (!canceled) {
-        await new Promise((r) => setTimeout(r, 2000));
-        if (Date.now() - started < 4000) continue;
-        try {
-          const res = await fetch("/api/v1/auth/status", { credentials: "same-origin", cache: "no-store" });
-          if (res.ok) {
-            window.location.assign("/system/backups");
-            return;
-          }
-        } catch {
-          // still down
-        }
-      }
-    };
-    void poll();
-    return () => {
-      canceled = true;
-    };
-  }, []);
-  return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-background/90 backdrop-blur-sm">
-      <div className="flex max-w-sm flex-col items-center gap-3 text-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
-        <p className="text-lg font-medium">Restoring the Backup</p>
-        <p className="text-sm text-muted-foreground">Mastarr is restarting. This page comes back by itself.</p>
-      </div>
-    </div>
-  );
-}
 
 export function BackupsPage() {
   const qc = useQueryClient();
@@ -100,7 +66,7 @@ export function BackupsPage() {
   const when = (item: BackupItem) => `${formatDateTime(item.created)} (${relativeTime(item.created)})`;
   return (
     <>
-      {restoring && <Restarting />}
+      {restoring && <Restarting title="Restoring the Backup" to="/system/backups" />}
       <PageHeader
         title="Backups"
         description={data ? `${items.length} on the server` : undefined}
@@ -274,10 +240,12 @@ export function UpdatesPage() {
     onSuccess: set,
     onError: (e) => toast.error("Couldn't check", { description: errorMessage(e) }),
   });
+  const { install, overlay } = useInstallUpdate();
   const dirty = data !== undefined && (repository.trim() !== data.repository || prereleases !== data.prereleases);
 
   return (
     <>
+      {overlay}
       <PageHeader
         title="Updates"
         description={data ? `You have Mastarr ${data.current}` : undefined}
@@ -299,7 +267,7 @@ export function UpdatesPage() {
                 <div className="flex items-start gap-3">
                   <PartyPopper className="mt-1 size-6 shrink-0 text-primary" />
                   <div className="min-w-0">
-                    <p className="text-xl font-medium">Mastarr {data.latest} is out</p>
+                    <p className="text-xl font-medium">Mastarr {data.latest} is {data.ready === data.latest ? "ready" : "out"}</p>
                     <p className="text-sm text-muted-foreground">
                       {data.latest_name && data.latest_name !== data.latest ? `${data.latest_name} · ` : ""}
                       {data.published_at ? `released ${relativeTime(data.published_at)}` : "released"}
@@ -315,10 +283,21 @@ export function UpdatesPage() {
                   </div>
                 </div>
                 {data.latest_notes && <p className="max-h-72 overflow-auto rounded-lg bg-secondary/60 px-4 py-3 text-sm whitespace-pre-wrap">{data.latest_notes}</p>}
-                <div className="flex flex-col gap-2">
-                  <p className="text-sm font-medium">To update, in Mastarr's folder on the computer it runs on:</p>
-                  <Commands />
-                </div>
+                {!data.desktop ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm font-medium">To update, in Mastarr's folder on the computer it runs on:</p>
+                    <Commands />
+                  </div>
+                ) : data.ready ? (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button onClick={() => install.mutate()} disabled={install.isPending}>
+                      {install.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />} Restart to update
+                    </Button>
+                    <p className="text-sm text-muted-foreground">It takes under a minute. Your library and settings stay as they are.</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{data.error ?? "It downloads at the next check."}</p>
+                )}
               </div>
             ) : data.repository && data.checked_at && !data.error ? (
               <div className="flex items-center gap-3">
@@ -352,14 +331,28 @@ export function UpdatesPage() {
                 save.mutate();
               }}
             >
+              {data?.desktop ? (
+                <p className="text-sm text-muted-foreground">
+                  Mastarr looks for a new version as it opens and every hour (Settings › Schedules), downloads it, and tells you when it's ready.
+                  {data.repository && (
+                    <>
+                      {" "}
+                      <a className="inline-flex items-center gap-1 text-primary hover:underline" href={`https://github.com/${data.repository}/releases`} target="_blank" rel="noreferrer">
+                        All versions <ExternalLink className="size-3" />
+                      </a>
+                    </>
+                  )}
+                </p>
+              ) : (
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="font-medium">GitHub repository</span>
                 <Input value={repository} onChange={(e) => setRepository(e.target.value)} placeholder="owner/mastarr" aria-label="GitHub repository" spellCheck={false} autoComplete="off" />
                 <span className="text-xs text-muted-foreground">Its releases are compared with this version. Empty turns the checks off.</span>
               </label>
+              )}
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox checked={prereleases} onCheckedChange={(v) => setPrereleases(v === true)} />
-                Tell me about pre-releases too
+                {data?.desktop ? "Get pre-releases too" : "Tell me about pre-releases too"}
               </label>
               <div>
                 <Button type="submit" disabled={!dirty || save.isPending}>

@@ -33,6 +33,7 @@ class SystemStatus(BaseModel):
     python_version: str
     os: str
     is_docker: bool
+    is_desktop: bool
     started_at: datetime
     config_dir: str
     database: str
@@ -60,6 +61,7 @@ def system_status(_: Principal = Depends(require_admin)) -> SystemStatus:
         python_version=sys.version.split()[0],
         os=f"{platform.system()} {platform.release()}",
         is_docker=Path("/.dockerenv").exists(),
+        is_desktop=env.desktop,
         started_at=START_TIME,
         config_dir=str(env.config_dir),
         database=str(env.db_path),

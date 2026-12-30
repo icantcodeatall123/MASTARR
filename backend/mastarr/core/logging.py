@@ -58,7 +58,7 @@ class ConsoleFormatter(logging.Formatter):
 _configured = False
 
 
-def setup_logging(level: str, logs_dir: Path | None) -> None:
+def setup_logging(level: str, logs_dir: Path | None, console: bool = True) -> None:
     global _configured
     root = logging.getLogger()
     root.setLevel(_LEVEL_NUM.get(level.lower(), logging.INFO))
@@ -70,9 +70,10 @@ def setup_logging(level: str, logs_dir: Path | None) -> None:
         # SSE connection; it never happens on Linux (Docker).
         logging.getLogger("asyncio").addFilter(lambda r: "_call_connection_lost" not in r.getMessage())
 
-    console = logging.StreamHandler()
-    console.setFormatter(ConsoleFormatter())
-    root.addHandler(console)
+    if console:
+        stream = logging.StreamHandler()
+        stream.setFormatter(ConsoleFormatter())
+        root.addHandler(stream)
 
     if logs_dir is not None:
         logs_dir.mkdir(parents=True, exist_ok=True)

@@ -40,6 +40,8 @@ Add qBittorrent, Transmission or Deluge by its web UI address. A client on the c
 
 ## NAS
 
+The Windows app uses the network drives Windows has connected, so there's nothing to add here: map the share in File Explorer and use its drive letter. The rest of this section is for Docker.
+
 Settings › NAS connects Mastarr to shares on a NAS and shows each as a drive letter, as Windows does. Imports hardlink when the downloads and the library are on the same share.
 
 **SMB** (Windows file sharing): the NAS's name or IP address, the shared folder's name (as in `\\NAS\media`) and an account that can read and write it, or guest.

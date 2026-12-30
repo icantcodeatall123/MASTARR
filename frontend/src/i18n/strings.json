@@ -2792,5 +2792,16 @@
  "Your Media Server",
  "Your perfect night awaits",
  "Your upload",
- "Yours"
+ "Yours",
+ "Restart to update",
+ "Mastarr {0} is ready.",
+ "Restart to update.",
+ "What's new",
+ "Couldn't update",
+ "Updating to Mastarr {0}",
+ "It takes under a minute. Your library and settings stay as they are.",
+ "It downloads at the next check.",
+ "Mastarr looks for a new version as it opens and every hour (Settings › Schedules), downloads it, and tells you when it's ready.",
+ "All versions",
+ "Get pre-releases too"
 ]

@@ -6,15 +6,20 @@ import logging
 import sqlite3
 from contextlib import closing
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from alembic import command
-from alembic.config import Config
-from alembic.script import ScriptDirectory
+import regex
+
+if TYPE_CHECKING:
+    from alembic.config import Config
 
 log = logging.getLogger(__name__)
 
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
+_VERSIONS = Path(__file__).resolve().parents[1] / "migrations" / "versions"
+_REVISION = regex.compile(r"""^(down_revision|revision)\b[^=\n]*=\s*(?:["']([^"']+)["']|None)""", regex.MULTILINE)
 
 # Copies made before an upgrade changes the database; separate from the daily backups so their rotation keeps these.
 PRE_UPGRADE_BACKUPS_TO_KEEP = 5
@@ -40,7 +45,26 @@ def copy_database(db_path: Path | str, target: Path) -> None:
     drop_cache(str(target))  # a backup is written once and read only to restore: keep it out of the page cache
 
 
+@lru_cache(maxsize=1)
+def revisions() -> tuple[str, ...]:
+    """This version's schema revisions, oldest first, read from the migration files: Alembic itself (10 MB of memory
+    for as long as Mastarr runs) is loaded only when there is something to migrate."""
+    after: dict[str | None, str] = {}
+    for path in _VERSIONS.glob("*.py"):
+        found = {name: value or None for name, value in _REVISION.findall(path.read_text(encoding="utf-8"))}
+        if found.get("revision"):
+            after[found.get("down_revision")] = str(found["revision"])
+    chain: list[str] = []
+    current = after.get(None)
+    while current is not None and current not in chain:
+        chain.append(current)
+        current = after.get(current)
+    return tuple(chain)
+
+
 def alembic_config(db_path: Path | str) -> Config:
+    from alembic.config import Config
+
     cfg = Config(str(_BACKEND_DIR / "alembic.ini")) if (_BACKEND_DIR / "alembic.ini").exists() else Config()
     cfg.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "migrations"))
     cfg.attributes["db_path"] = str(db_path)
@@ -51,14 +75,16 @@ def alembic_config(db_path: Path | str) -> Config:
 def upgrade_to_head(db_path: Path | str, backups_dir: Path | None = None) -> None:
     """Bring the database to this version's schema. With backups_dir, an existing database that is about to change (a
     newer Mastarr) is copied there first, so an update can always be rolled back with the data as it was."""
-    cfg = alembic_config(db_path)
     path = Path(db_path)
-    if backups_dir is not None:
-        current = current_revision(path)
-        head = ScriptDirectory.from_config(cfg).get_current_head()
-        if current is not None and current != head:
-            backup_before_upgrade(path, backups_dir, current)
-    command.upgrade(cfg, "head")
+    current = current_revision(path)
+    known = revisions()
+    if known and current == known[-1]:
+        return
+    if backups_dir is not None and current is not None:
+        backup_before_upgrade(path, backups_dir, current)
+    from alembic import command
+
+    command.upgrade(alembic_config(db_path), "head")
 
 
 def current_revision(db_path: Path) -> str | None:

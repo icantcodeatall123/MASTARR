@@ -20,9 +20,9 @@ Mastarr also keeps a copy of the database before it upgrades it to a new version
 
 ## Updates
 
-System › Updates checks the GitHub repository Mastarr is published in and tells you once each time a newer version is out. Name the repository under **Where Updates Come From**.
+**The Windows app** updates itself. It checks its GitHub repository every hour (Settings › Schedules), downloads a new version in the background and checks the download. A notice then says the update is ready: **Restart to update** closes Mastarr, installs it and opens it again in about a minute. If you don't, it's installed the next time Mastarr starts. The database is backed up before a new version changes it.
 
-To update, in Mastarr's folder on the computer it runs on:
+**With Docker**, System › Updates checks the GitHub repository Mastarr is published in and tells you once each time a newer version is out. Name the repository under **Where Updates Come From**. To update, in Mastarr's folder on the computer it runs on:
 
 ```bash
 git pull

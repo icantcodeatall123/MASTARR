@@ -42,6 +42,8 @@ PATH_COLUMNS = (
     ("monitored_people", "tv_root_folder_path"),
     ("recycle_bin", "original_path"),
     ("recycle_bin", "folder"),
+    ("scheduled_moves", "source"),
+    ("scheduled_moves", "destination"),
 )
 # Paths relative to a title's folder (or to the download): only their separators change
 RELATIVE_COLUMNS = (
@@ -52,7 +54,7 @@ RELATIVE_COLUMNS = (
     ("episode_files", "original_file_path"),
 )
 # JSON: any string in it under the old prefix
-JSON_COLUMNS = (("history", "data"), ("settings", "value"))
+JSON_COLUMNS = (("history", "data"), ("settings", "value"), ("recycle_bin", "items"))
 
 _WINDOWS = regex.compile(r"^(?:[A-Za-z]:(?:[\\/]|$)|\\\\)")
 LOCALHOST = ("localhost", "127.0.0.1", "::1")

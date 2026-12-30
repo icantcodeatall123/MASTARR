@@ -32,6 +32,8 @@ dependencies = [
     "pillow>=10.4",
     # JSON several times faster: the database's JSON columns, the library lists, path rewriting
     "orjson>=3.10",
+    # time zones: Windows has no database of its own
+    "tzdata; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

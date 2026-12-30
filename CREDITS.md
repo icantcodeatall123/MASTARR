@@ -14,6 +14,16 @@ their source at the top.
 | [bklit-ui](https://ui.bklit.com) | Charts | See `frontend/src/components/charts` |
 | [visx](https://github.com/airbnb/visx) | Chart patterns | MIT (`frontend/src/components/charts/patterns/LICENSE-visx-pattern`) |
 
+The Windows app also carries, unchanged:
+
+| Part | What for | Licence |
+|---|---|---|
+| [7-Zip](https://www.7-zip.org) | Unpacking archived downloads | LGPL-2.1 with the unRAR restriction (`server/_internal/tools/7-Zip-License.txt`) |
+| [MediaInfo](https://mediaarea.net/en/MediaInfo) (through pymediainfo) | Reading codecs, audio and subtitles | BSD-2-Clause |
+| [Python](https://www.python.org) and the packages in `backend/pyproject.toml` | The server | PSF-2.0 and each package's own |
+| [tao, wry, tray-icon](https://github.com/tauri-apps) and the crates in `desktop/Cargo.lock` | The window and tray icon | MIT or Apache-2.0 |
+| Bebas Neue, DejaVu, Lato, League Spartan, Montserrat, Open Sans, Roboto | Text on custom posters | Open licences, beside the fonts in `packaging/fonts` |
+
 Ideas also came from Bazarr, Posterizarr, Kometa, Pulsarr and autobrr. Movie and TV data comes from TMDB; Mastarr uses
 the TMDB API but is not endorsed or certified by TMDB. Mastarr is not affiliated with any of these projects.
 

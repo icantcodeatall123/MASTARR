@@ -5,7 +5,7 @@ A backup is a consistent copy of the database (SQLite's online backup, `migrate.
 the database under a running Mastarr: the copy is checked (an SQLite file with Mastarr's tables, from this version or an
 older one), staged next to the database, and Mastarr restarts; on start, before the migrations, `apply_staged` keeps
 the current database as a "before restore" backup and puts the staged one in its place, then the migrations bring it up
-to date. In Docker the container comes straight back (restart: unless-stopped).
+to date. In Docker the container comes straight back (restart: unless-stopped); the Windows app starts its server again.
 
 Stored passwords stay encrypted with the APP_SECRET_KEY they were saved with: a backup from another install needs its
 key.
@@ -25,10 +25,10 @@ from pathlib import Path
 from typing import Any
 
 import regex
-from alembic.script import ScriptDirectory
 
+from mastarr import desktop
 from mastarr.core.config import get_env
-from mastarr.db.migrate import alembic_config, copy_database, current_revision
+from mastarr.db.migrate import copy_database, current_revision, revisions
 
 log = logging.getLogger(__name__)
 
@@ -97,11 +97,6 @@ def delete(name: str) -> None:
     path_of(name).unlink()
 
 
-def _revisions() -> set[str]:
-    script = ScriptDirectory.from_config(alembic_config(get_env().db_path))
-    return {r.revision for r in script.walk_revisions()}
-
-
 def validate(path: Path) -> str:
     """Raise BackupError unless `path` is a Mastarr database this version can open; returns its schema revision."""
     try:
@@ -124,7 +119,7 @@ def validate(path: Path) -> str:
     revision = current_revision(path)
     if revision is None:
         raise BackupError("That isn't a Mastarr backup (no schema version)")
-    if revision not in _revisions():
+    if revision not in revisions():
         raise BackupError("That backup is from a newer Mastarr: update Mastarr first, then restore it")
     return revision
 
@@ -187,11 +182,15 @@ def apply_staged() -> str | None:
 
 # Tests replace this to stay alive.
 def _stop() -> None:
+    if desktop.enabled():
+        desktop.send("restart")  # it closes our stdin, waits for the clean stop and starts the server again
+        return
     os.kill(os.getpid(), signal.SIGTERM)
 
 
 def restart(delay: float = 1.5) -> None:
-    """Stop Mastarr shortly (after the response is sent); Docker starts it again (restart: unless-stopped)."""
+    """Stop Mastarr shortly (after the response is sent); Docker (restart: unless-stopped) or the Windows app
+    starts it again."""
     timer = threading.Timer(delay, lambda: _stop())
     timer.daemon = True
     timer.start()

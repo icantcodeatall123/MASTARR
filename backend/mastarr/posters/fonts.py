@@ -1,5 +1,5 @@
-"""The fonts posters can use: the ones in the image (Bebas Neue, Montserrat, League Spartan, Lato, Open Sans, Roboto,
-DejaVu: all open licences, installed by the Dockerfile) and any .ttf/.otf added in Library > Posters (kept in
+"""The fonts posters can use: the ones that come with Mastarr (Bebas Neue, Montserrat, League Spartan, Lato, Open Sans, Roboto,
+DejaVu: all open licences; the Dockerfile installs them, the Windows app brings them) and any .ttf/.otf added in Library > Posters (kept in
 <config>/posters/fonts). Named by their family and style ("Montserrat Bold"); "Regular" is left off."""
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PIL import ImageFont
 
+from mastarr import desktop
 from mastarr.core.config import get_env
 
 log = logging.getLogger(__name__)
@@ -20,6 +21,11 @@ SYSTEM_DIRS = ["/usr/share/fonts", "/usr/local/share/fonts"]
 EXTENSIONS = (".ttf", ".otf")
 DEFAULT = "Bebas Neue"
 _lock = threading.Lock()
+
+
+def _folders() -> list[str]:
+    bundled = desktop.bundle_dir()
+    return [*SYSTEM_DIRS, *([str(bundled / "fonts")] if bundled else []), str(user_dir())]
 
 
 def user_dir() -> Path:
@@ -39,7 +45,7 @@ def _name(path: str) -> str | None:
 @lru_cache(maxsize=1)
 def _scan() -> dict[str, str]:
     found: dict[str, str] = {}
-    for folder in [*SYSTEM_DIRS, str(user_dir())]:
+    for folder in _folders():
         if not os.path.isdir(folder):
             continue
         for root, _dirs, files in os.walk(folder):

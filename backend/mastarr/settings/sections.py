@@ -606,7 +606,7 @@ class ScheduleSettings(BaseModel):
     refresh_people: int = Field(86400, ge=0, title="Add new titles from monitored people and studios")
     subtitles: int = Field(21600, ge=0, title="Look for wanted subtitles")
     nas_check: int = Field(120, ge=30, title="Check the NAS shares")
-    update_check: int = Field(86400, ge=0, title="Check for a newer Mastarr")
+    update_check: int = Field(3600, ge=0, title="Check for a newer Mastarr")
     import_lists: int = Field(21600, ge=0, title="Import lists")
     posters: int = Field(0, ge=0, title="Make custom posters for the library")
     discover: int = Field(1800, ge=0, title="Prepare Discover")

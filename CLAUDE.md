@@ -6,7 +6,8 @@ A self-hosted Python app that replaces Prowlarr, Radarr, Sonarr and Seerr. Priva
 - **Backend** (`backend/`, package `mastarr`): Python 3.12, FastAPI, SQLAlchemy 2.x (sync engine, `Mapped[...]` models), Alembic, SQLite in WAL mode, APScheduler 3 (asyncio), httpx, Pydantic v2, `regex` (never `re`).
 - **Frontend** (`frontend/`): React 19 + TypeScript, Vite, Tailwind CSS v4, shadcn/ui-style components on Radix (hand-written under `src/components/ui`), lucide-react, TanStack Query/Table/Virtual, FullCalendar, sonner, cmdk.
 - **Realtime**: Server-Sent Events at `GET /api/v1/events` (in-process broker in `mastarr/realtime`).
-- **Packaging**: one Docker image (multi-stage: Node builds the UI, Python serves it), and `docker-compose.yml` runs only that container on Windows, macOS and Linux. The torrent client and the VPN are the user's own (Mastarr connects to the client's web UI; `host.docker.internal` is the host). Volumes: `/config` (DB, cache, logs, backups; the Docker volume `mastarr_config`, since SQLite hangs on Docker Desktop's Windows/macOS folder mounts) and `/data` (a local folder for media + downloads, `DATA_PATH`). NAS shares are mounted by Mastarr itself at `/nas/<letter>` (Settings > NAS: `cap_add` SYS_ADMIN + DAC_READ_SEARCH, `docker/mastarr-mount` through sudo); the container starts as root (`docker/start`) and runs Mastarr as `PUID:PGID` with `setpriv`.
+- **Windows app** (the main way to run it): `packaging/windows/build.ps1` makes the server with PyInstaller (one folder, `packaging/windows/{server.py,mastarr-server.spec}`), the shell around it in Rust (`desktop/`: tao window with WebView2, tray icon, notifications) and an Inno Setup installer (`mastarr.iss`, per user, no admin). `.github/workflows/release.yml` tests, builds, installs once (`smoke.ps1`) and publishes release `v0.2.0.<run number>` on **every push to main** (not for docs only); running apps update themselves from it within the hour, so a push to main reaches users. There is no version to bump. The shell starts `mastarr-server.exe` and reads `@mastarr {json}` lines from its stdout (`desktop.send`: ready, port_in_use, update, restart, install); closing the server's stdin stops it. Data: `%LOCALAPPDATA%\Mastarr\data`.
+- **Docker** (macOS, Linux, or Windows by choice): one Docker image (multi-stage: Node builds the UI, Python serves it), and `docker-compose.yml` runs only that container on Windows, macOS and Linux. The torrent client and the VPN are the user's own (Mastarr connects to the client's web UI; `host.docker.internal` is the host). Volumes: `/config` (DB, cache, logs, backups; the Docker volume `mastarr_config`, since SQLite hangs on Docker Desktop's Windows/macOS folder mounts) and `/data` (a local folder for media + downloads, `DATA_PATH`). NAS shares are mounted by Mastarr itself at `/nas/<letter>` (Settings > NAS: `cap_add` SYS_ADMIN + DAC_READ_SEARCH, `docker/mastarr-mount` through sudo); the container starts as root (`docker/start`) and runs Mastarr as `PUID:PGID` with `setpriv`.
 
 ## Layout
 ```
@@ -100,11 +101,15 @@ backend/
     watchnow.py  Library > Watch Now: shelves, the Movie Match matchmaker, Roulette (library movies with files)
     relocate.py  `python -m mastarr.relocate OLD NEW`: rewrite stored paths after a move (e.g. Windows M:\ into Docker's
                  /data), relative paths' separators, and point localhost download clients at host.docker.internal
+    desktop.py   the Windows app: `enabled()` (run by the shell), `frozen()`/`bundle_dir()` (packaged), `build()` (version and
+                 repository written at build time), `send()` (messages to the shell), bundled tools and data folder
+    dockerimport.py `mastarr-server.exe import-docker`: a container's /config into the app's data folder, paths rewritten
     nas.py       Settings > NAS: SMB/NFS shares mounted at /nas/<letter> through sudo + docker/mastarr-mount, the share test
                  (read, write, hardlink), the "check_nas" reconnect task, the NAS health check
     offline.py   offline drive protection: `drive_down(path)` before acting on missing files; `sweep()` alerts (check_nas)
     backups.py   System > Backups: download, keep, restore (staged, applied at the next start by `apply_staged`)
-    updates.py   System > Updates: the GitHub repository's releases against `__version__`, one alert per version
+    updates.py   System > Updates: the GitHub repository's releases against `__version__`, one alert per version; in the
+                 Windows app also downloads the installer, checks GitHub's digest and runs it (`install`, `install_at_start`)
     achievements.py milestones, badges and secrets (`evaluate`, `unlock_secret`), `achievement.unlocked` over SSE; what
                  several progress functions read (keywords, imports, ended series) goes through `_shared`, read once a pass
     dashboard.py the Dashboard's drives (days until full), library growth, downloaded a day, recently added, Wanted totals,
@@ -126,6 +131,10 @@ backend/
     migrations/  Alembic env + versions (render_as_batch for SQLite; shipped as package data)
   alembic.ini
   tests/
+backend/tools/demo_library.py  a made-up library (invented titles, drawn posters) for the README's screenshots: the only
+                   data screenshots may show
+desktop/           the Windows shell (Rust): main.rs (window, tray, events), server.rs (runs the server), system.rs (Win32)
+packaging/         windows/ (build, installer, smoke test), fonts/ (open fonts for posters, bundled in the app)
 frontend/src/
   components/ui/   shadcn-style primitives
   components/layout/ app shell (sidebar, top bar, mobile nav, command palette)
@@ -353,6 +362,13 @@ npm --prefix frontend install
 npm --prefix frontend run dev                # UI with hot reload on http://localhost:5173, proxies /api to :5656
 ```
 Dev config (DB, logs) goes to `./config` unless `MASTARR_CONFIG_DIR` is set.
+
+## Windows app
+```powershell
+packaging\windows\build.ps1 -Python backend\.venv\Scripts\python.exe   # -SkipUi when only the server or shell changed
+dist\windows\app\Mastarr.exe                                             # MASTARR_CONFIG_DIR and MASTARR_PORT for a test copy
+```
+The shell takes `--tray` and `--quit`. Only one Mastarr runs per Windows account.
 
 ## Docker
 ```bash

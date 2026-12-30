@@ -78,7 +78,7 @@ export function SystemStatusPage() {
     ? [
         ["Version", data.version],
         ["Python", data.python_version],
-        ["OS", `${data.os}${data.is_docker ? " (Docker)" : ""}`],
+        ["OS", `${data.os}${data.is_docker ? " (Docker)" : data.is_desktop ? " (Windows app)" : ""}`],
         ["Started", `${formatDateTime(data.started_at)} (${relativeTime(data.started_at)})`],
         ["Config folder", data.config_dir],
         ["Database", data.database],

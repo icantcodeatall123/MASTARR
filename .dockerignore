@@ -19,6 +19,9 @@ frontend/node_modules
 frontend/dist
 .claude/
 dist/
+desktop/
+packaging/
+.github/
 .impeccable/
 
 SUPABASE DATABASE ITEMS/

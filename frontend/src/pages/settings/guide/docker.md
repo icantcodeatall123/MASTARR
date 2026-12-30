@@ -1,8 +1,27 @@
 # Installing and Running
 
+## The Windows App
+
+Install Mastarr with `Mastarr-Setup-….exe` from its GitHub releases page. It opens in its own window, and closing the window keeps it running in the tray next to the clock, looking for downloads. The tray icon's menu opens Mastarr, opens it in your browser, starts it with Windows and quits it. Other devices reach it at this PC's name or address on port 5656.
+
+- Its data is in `%LOCALAPPDATA%\Mastarr\data`: the database, image cache, logs, posters, backups and `.secret_key`, which encrypts the passwords and keys Mastarr stores. Keep that key with the data.
+- An `.env` file in that folder can set `MASTARR_PORT`, `MASTARR_LOG_LEVEL`, `MASTARR_SECURE_COOKIES` (on when Mastarr is behind HTTPS) and `TMDB_API_KEY`. Restart Mastarr after changing it.
+- Drives and mapped network drives are used as Windows has them; there are no shares to add.
+- It updates itself: see [Updates](#system-updates).
+
+## From Docker to the Windows App
+
+Everything moves over: settings, passwords, sign-ins, history and posters. Install Mastarr, quit it from the tray before creating an account, delete the empty `%LOCALAPPDATA%\Mastarr\data`, then run this with Docker running:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Mastarr\server\mastarr-server.exe" import-docker
+```
+
+It stops the container, copies its data and rewrites the paths: `/nas/M` becomes `M:\`, `/data` the folder it was, and `host.docker.internal` becomes `localhost`. The container and its volume stay as they were, so starting the container is the way back. Never run both at once: they'd manage the same downloads.
+
 ## The Container
 
-Mastarr is one Docker image. `docker-compose.yml` runs it on Windows, macOS or Linux with Docker Desktop or Docker Engine. Your torrent client and VPN are your own: Mastarr connects to the client's web UI, and the computer running Docker is `host.docker.internal` from inside the container.
+On macOS and Linux (and Windows, if you prefer) Mastarr is one Docker image. `docker-compose.yml` runs it on Windows, macOS or Linux with Docker Desktop or Docker Engine. Your torrent client and VPN are your own: Mastarr connects to the client's web UI, and the computer running Docker is `host.docker.internal` from inside the container.
 
 ```bash
 docker compose up -d --build

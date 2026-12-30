@@ -210,8 +210,9 @@ SCHEDULES: tuple[Schedule, ...] = (
     ),
     Schedule(
         "update_check", "Maintenance", "Check for a newer Mastarr",
-        "Looks at the releases of the repository in System > Updates and tells you once when a newer Mastarr is out.",
-        (0, 6 * HOUR, 12 * HOUR, DAY, 7 * DAY), ScheduleSettings, "update_check", tasks=("check_for_updates",),
+        "Looks for a newer Mastarr (System > Updates) and tells you once when there is one. The Windows app downloads it "
+        "too, ready for the next restart.",
+        (0, HOUR, 6 * HOUR, 12 * HOUR, DAY, 7 * DAY), ScheduleSettings, "update_check", tasks=("check_for_updates",),
     ),
 )  # fmt: skip
 

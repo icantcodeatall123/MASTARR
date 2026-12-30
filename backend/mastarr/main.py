@@ -108,7 +108,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     anyio.to_thread.current_default_thread_limiter().total_tokens = ROUTE_THREADS
     env = get_env()
     env.ensure_dirs()
-    setup_logging(env.log_level, env.logs_dir)
+    # nobody sees the Windows app's console: there, only the log file (System > Logs) is written
+    setup_logging(env.log_level, env.logs_dir, console=not env.desktop)
     log.info("Starting Mastarr %s (config: %s)", __version__, env.config_dir)
 
     restored = await asyncio.to_thread(backups.apply_staged)

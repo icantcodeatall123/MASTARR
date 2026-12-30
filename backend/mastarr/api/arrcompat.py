@@ -12,6 +12,7 @@ notifications) isn't offered.
 
 from __future__ import annotations
 
+import os
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -84,7 +85,7 @@ def _status(app: str, version: str, db: Session) -> dict[str, Any]:
         "appData": "/config",
         "osName": "mastarr",
         "osVersion": __version__,
-        "isDocker": True,
+        "isDocker": os.path.exists("/.dockerenv"),
         "isLinux": True,
         "isOsx": False,
         "isWindows": False,

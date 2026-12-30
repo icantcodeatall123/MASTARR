@@ -1,10 +1,12 @@
-"""`python -m mastarr` starts the server."""
+"""`python -m mastarr` starts the server; `python -m mastarr import-docker` moves a Docker install to this PC."""
 
+import errno
 import socket
+import sys
+import threading
 
-import uvicorn
-
-from mastarr.core.config import get_env
+from mastarr import desktop
+from mastarr.core.config import EnvConfig, get_env
 
 
 def _listen_everywhere(port: int) -> socket.socket | None:
@@ -18,7 +20,22 @@ def _listen_everywhere(port: int) -> socket.socket | None:
         return None
 
 
+def _port_free(env: EnvConfig) -> bool:
+    """Windows lets a server on every address start next to one that's only on localhost, so each is tried."""
+    for host in dict.fromkeys((env.host, "127.0.0.1", "::1")):
+        family = socket.AF_INET6 if ":" in host else socket.AF_INET
+        try:
+            with socket.create_server((host, env.port), family=family):
+                pass
+        except OSError as e:
+            if e.errno in (errno.EADDRINUSE, errno.EACCES) or host == env.host:  # else: no IPv6 here
+                return False
+    return True
+
+
 def main() -> None:
+    import uvicorn
+
     env = get_env()
     config = uvicorn.Config(
         "mastarr.main:create_app",
@@ -32,10 +49,61 @@ def main() -> None:
         # moment, then close them, so shutting down stays clean instead of waiting to be killed.
         timeout_graceful_shutdown=3,
     )
+    if env.desktop:
+        from mastarr import updates
+
+        if updates.install_at_start():
+            return
     server = uvicorn.Server(config)
+    if env.exit_with_parent:
+        _exit_with_parent(server)
+    if env.desktop and not _port_free(env):
+        desktop.send("port_in_use", port=env.port)
+        sys.exit(3)
     sock = _listen_everywhere(env.port) if env.host == "0.0.0.0" else None
+    if env.desktop:
+        desktop.send("ready", port=env.port)
     server.run(sockets=[sock] if sock else None)
 
 
-if __name__ == "__main__":
+def _exit_with_parent(server) -> None:  # noqa: ANN001 - uvicorn is imported late
+    """The Windows app keeps our stdin open; once it closes (the app quit, or crashed) shut down cleanly. A line saying
+    "install" (its tray menu or notification) restarts into the update that's downloaded."""
+    stdin = sys.stdin
+    if stdin is None:
+        return
+
+    def watch() -> None:
+        try:
+            while line := stdin.buffer.readline(4096):
+                if line.strip() == b"install":
+                    _install_update()
+        except (OSError, ValueError):
+            pass
+        server.should_exit = True
+
+    threading.Thread(target=watch, name="parent-watch", daemon=True).start()
+
+
+def _install_update() -> None:
+    import logging
+
+    from mastarr import updates
+
+    try:
+        updates.install()
+    except updates.UpdateError as e:
+        logging.getLogger("mastarr").warning("Couldn't update: %s", e)
+
+
+def cli() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] == "import-docker":
+        from mastarr import dockerimport
+
+        return dockerimport.main(sys.argv[2:])
     main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(cli())

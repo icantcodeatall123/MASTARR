@@ -75,6 +75,7 @@ export interface SystemStatus {
   python_version: string;
   os: string;
   is_docker: boolean;
+  is_desktop: boolean;
   started_at: string;
   config_dir: string;
   database: string;
@@ -1611,6 +1612,10 @@ export interface BackupListing {
 /** System > Updates (GET /system/updates). */
 export interface UpdateStatus {
   current: string;
+  /** run by the Windows app, which downloads its updates and installs them on a restart */
+  desktop: boolean;
+  /** the version downloaded and waiting for a restart (the Windows app) */
+  ready: string | null;
   repository: string;
   prereleases: boolean;
   latest: string | null;

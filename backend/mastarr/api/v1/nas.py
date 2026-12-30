@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import shutil
 from typing import Any, Literal
 
@@ -106,7 +107,7 @@ async def _remount() -> None:
 
 @router.get("/nas")
 def list_shares(db: Session = Depends(get_db, scope="function"), _: Principal = Depends(require_admin)) -> dict[str, Any]:
-    return {"available": nas.available(), "shares": [_out(r) for r in db.query(NasShareRow).order_by(NasShareRow.letter).all()]}
+    return {"available": nas.available(), "windows": os.name == "nt", "shares": [_out(r) for r in db.query(NasShareRow).order_by(NasShareRow.letter).all()]}
 
 
 @router.post("/nas/test")

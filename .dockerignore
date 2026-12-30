@@ -1,0 +1,24 @@
+# Upstream sources are reference material only: never in the build context.
+reference/
+
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+config/
+media/
+data/
+docs/
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+backend/.venv
+backend/tests
+frontend/node_modules
+frontend/dist
+.claude/
+dist/
+.impeccable/
+
+SUPABASE DATABASE ITEMS/

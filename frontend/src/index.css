@@ -1,0 +1,1216 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* The one font family: Inter (wght + opsz axes), Apple's SF Pro stand-in. Optical sizing gives display sizes Inter
+ * Display's tighter drawing on its own. */
+@import "@fontsource-variable/inter/opsz.css";
+/* The exceptions: League Gothic, the letters on Discover's Blockbusters marquee (pages/discover/Marquee.tsx),
+ * Great Vibes, Movie Match's script (pages/watchnow/MovieMatch.tsx), and Playfair Display, the titles on the roulette
+ * wheel (pages/watchnow/Roulette.tsx). Each file is fetched only when something on screen uses it. */
+@import "@fontsource-variable/league-gothic/wdth.css";
+@import "@fontsource/great-vibes/400.css";
+@import "@fontsource/playfair-display/700.css";
+
+/* `.light` inside a `.dark` element scopes the light values back (the marquee's backlit boards). */
+@custom-variant dark (&:is(.dark *):not(.light, .light *));
+
+/*
+ * Design tokens, after the owner's Apple reference: parchment and near-black surfaces, ink text, one accent (Action
+ * Blue), hairline borders, no shadows on chrome. Light values here, dark overrides in .dark (dark is the default
+ * theme). `.dark` on an element also scopes the dark values to it: the black rail and the title pages' product
+ * tile use that in the light theme; `.light` scopes the light values back inside one.
+ */
+:root,
+.light {
+  --radius: 10px;
+
+  --background: #f5f5f7; /* parchment */
+  --foreground: #1d1d1f; /* ink */
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --primary: #0066cc; /* Action Blue: links, icons, selection, tints */
+  --primary-foreground: #ffffff;
+  --action: #0066cc; /* solid fills behind white labels */
+  --secondary: #e8e8ed;
+  --secondary-foreground: #1d1d1f;
+  --muted: #e8e8ed;
+  --muted-foreground: #6e6e73;
+  /* Drive space and Server Stats: movies, TV, music, live TV (validated in this order: CVD and normal vision; music and
+     live are under 3:1 on white, so their values are always written out too), everything else neutral */
+  --viz-movies: #0066cc;
+  --viz-tv: #eb6834;
+  --viz-music: #1baf7a;
+  --viz-live: #eda100;
+  --viz-other: #8e8e93;
+  --accent: #ebebf0; /* hover fill */
+  --accent-foreground: #1d1d1f;
+  --thumb: #ffffff; /* segmented control thumb */
+  --destructive: #d70015;
+  --destructive-foreground: #ffffff;
+  --success: #248a3d;
+  --warning: #b25000;
+  --info: #0071a4;
+  --manual: #8944ab; /* poster bars: unmonitored (managed by hand) and complete */
+  --manual-incomplete: #a2845e; /* unmonitored and incomplete */
+  --border: rgb(0 0 0 / 8%);
+  --input: #d2d2d7;
+  --ring: #0071e3; /* focus blue */
+
+  --sidebar: #000000;
+  --sidebar-foreground: #f5f5f7;
+
+  --tile: #000000; /* the product tile on title pages */
+  --shadow-product: 3px 5px 30px rgb(0 0 0 / 22%);
+}
+
+.dark {
+  --background: #161617;
+  --foreground: #f5f5f7;
+  --card: #1d1d1f;
+  --card-foreground: #f5f5f7;
+  --popover: #272729;
+  --popover-foreground: #f5f5f7;
+  --primary: #2997ff; /* sky link blue: Action Blue disappears on dark surfaces */
+  --primary-foreground: #ffffff;
+  --action: #0071e3;
+  --secondary: #2a2a2c;
+  --secondary-foreground: #f5f5f7;
+  --muted: #2a2a2c;
+  --muted-foreground: #a1a1a6;
+  --viz-movies: #2997ff;
+  --viz-tv: #d95926;
+  --viz-music: #199e70;
+  --viz-live: #c98500;
+  --viz-other: #636366;
+  --accent: #2c2c2e;
+  --accent-foreground: #f5f5f7;
+  --thumb: #4a4a4e;
+  --destructive: #ff453a;
+  --destructive-foreground: #ffffff;
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --info: #64d2ff;
+  --manual: #bf5af2;
+  --manual-incomplete: #ac8e68;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: #2997ff;
+
+  --sidebar: #000000;
+  --sidebar-foreground: #f5f5f7;
+}
+
+/* Color palettes (the account menu's Color; lib/theme.tsx sets data-palette on <html>): the accent only, links,
+   icons, selection and solid buttons, in the light theme and the dark one. Blue is the default (no attribute). */
+:root[data-palette="indigo"],
+:root[data-palette="indigo"] .light {
+  --primary: #5146d9;
+  --action: #5146d9;
+  --ring: #5b50f0;
+}
+:root[data-palette="teal"],
+:root[data-palette="teal"] .light {
+  --primary: #00766c;
+  --action: #00766c;
+  --ring: #008577;
+}
+:root[data-palette="rose"],
+:root[data-palette="rose"] .light {
+  --primary: #c2185b;
+  --action: #c2185b;
+  --ring: #d81b60;
+}
+:root[data-palette="ember"],
+:root[data-palette="ember"] .light {
+  --primary: #c2410c;
+  --action: #c2410c;
+  --ring: #d9480f;
+}
+:root[data-palette="graphite"],
+:root[data-palette="graphite"] .light {
+  --primary: #3a3a3c;
+  --action: #3a3a3c;
+  --ring: #48484a;
+}
+:root[data-palette="indigo"].dark,
+:root[data-palette="indigo"] .dark {
+  --primary: #8d86ff;
+  --action: #5b4fe6;
+  --ring: #8d86ff;
+}
+:root[data-palette="teal"].dark,
+:root[data-palette="teal"] .dark {
+  --primary: #3dd6c4;
+  --action: #0b7a70;
+  --ring: #3dd6c4;
+}
+:root[data-palette="rose"].dark,
+:root[data-palette="rose"] .dark {
+  --primary: #ff6e9c;
+  --action: #c8326a;
+  --ring: #ff6e9c;
+}
+:root[data-palette="ember"].dark,
+:root[data-palette="ember"] .dark {
+  --primary: #ff9a57;
+  --action: #c2410c;
+  --ring: #ff9a57;
+}
+:root[data-palette="graphite"].dark,
+:root[data-palette="graphite"] .dark {
+  --primary: #e5e5ea;
+  --action: #545458;
+  --ring: #c7c7cc;
+}
+
+/* bklit-ui charts (src/components/charts) read these: tied to the app's tokens so they follow the theme, the accent
+ * palette and the `.dark`/`.light` scopes (declared on each scope so the var()s resolve there). */
+:root,
+.dark,
+.light {
+  --chart-1: var(--primary);
+  --chart-2: var(--viz-tv);
+  --chart-3: var(--viz-music);
+  --chart-4: var(--viz-other);
+  --chart-5: var(--foreground);
+  --chart-positive: var(--success);
+  --chart-negative: var(--destructive);
+  --chart-background: var(--card);
+  --chart-foreground: var(--foreground);
+  --chart-foreground-muted: var(--muted-foreground);
+  --chart-line-primary: var(--chart-1);
+  --chart-line-secondary: var(--chart-2);
+  --chart-crosshair: color-mix(in oklab, var(--foreground) 45%, transparent);
+  --chart-grid: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --chart-brush-border: var(--chart-grid);
+  --chart-tooltip-background: var(--popover);
+  --chart-tooltip-foreground: var(--popover-foreground);
+  --chart-tooltip-muted: var(--muted-foreground);
+  --chart-marker-background: var(--secondary);
+  --chart-marker-border: var(--input);
+  --chart-marker-foreground: var(--foreground);
+  --chart-label: var(--muted-foreground);
+  --chart-scale-mix: var(--card);
+  --chart-scale-01: var(--muted);
+  --chart-scale-02: color-mix(in oklab, var(--chart-1) 30%, var(--chart-scale-mix));
+  --chart-scale-03: color-mix(in oklab, var(--chart-1) 52%, var(--chart-scale-mix));
+  --chart-scale-04: color-mix(in oklab, var(--chart-1) 76%, var(--chart-scale-mix));
+  --chart-scale-05: var(--chart-1);
+  --chart-scale-pattern-color: var(--card);
+  /* Unslop: charts are neutral steps of the text colour; the accent marks only the one value that matters */
+  --viz-quiet-strong: color-mix(in oklab, var(--foreground) 80%, var(--card));
+  --viz-quiet-2: color-mix(in oklab, var(--foreground) 46%, var(--card));
+  --viz-quiet: color-mix(in oklab, var(--foreground) 30%, var(--card));
+  --viz-quiet-3: color-mix(in oklab, var(--foreground) 18%, var(--card));
+  --chart-indicator-color: var(--foreground);
+  --chart-indicator-secondary-color: var(--muted);
+  --chart-marker-badge-background: var(--foreground);
+  --chart-marker-badge-foreground: var(--background);
+  --chart-segment-background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --chart-segment-line: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --legend: var(--card);
+  --legend-foreground: var(--foreground);
+  --legend-muted: var(--muted);
+  --legend-muted-foreground: var(--muted-foreground);
+  --legend-track: var(--muted);
+}
+
+@theme inline {
+  --color-chart-label: var(--chart-label);
+  --color-chart-line-primary: var(--chart-line-primary);
+  --color-chart-line-secondary: var(--chart-line-secondary);
+  --color-chart-brush-border: var(--chart-brush-border);
+  --color-chart-tooltip-background: var(--chart-tooltip-background);
+  --color-chart-tooltip-foreground: var(--chart-tooltip-foreground);
+  --color-chart-tooltip-muted: var(--chart-tooltip-muted);
+  --color-chart-scale-02: var(--chart-scale-02);
+  --color-chart-scale-03: var(--chart-scale-03);
+  --color-chart-scale-04: var(--chart-scale-04);
+  --color-chart-scale-05: var(--chart-scale-05);
+  --font-sans: "Inter Variable", "Inter", sans-serif;
+  --font-mono: "Inter Variable", "Inter", sans-serif;
+  --font-marquee: "League Gothic Variable", "League Gothic", "Arial Narrow", sans-serif;
+
+
+  /* The type scale: 12 / 14 / 17 / 19 / 21 / 28 / 34 / 40 / 48; tracking 0 below 28px, slightly tight on display sizes */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.34;
+  --text-xs--letter-spacing: 0;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.43;
+  --text-sm--letter-spacing: 0;
+  --text-base: 17px;
+  --text-base--line-height: 1.44;
+  --text-base--letter-spacing: 0;
+  --text-lg: 19px;
+  --text-lg--line-height: 1.32;
+  --text-lg--letter-spacing: 0;
+  --text-xl: 21px;
+  --text-xl--line-height: 1.19;
+  --text-xl--letter-spacing: 0;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 1.14;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 34px;
+  --text-3xl--line-height: 1.12;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 1.1;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 1.08;
+  --text-5xl--letter-spacing: -0.025em;
+
+  /* 5 / 8 / 11 / 18 / pill: tiny chips, inner imagery and menu rows, inputs, cards and panels */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-action: var(--action);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-viz-movies: var(--viz-movies);
+  --color-viz-tv: var(--viz-tv);
+  --color-viz-music: var(--viz-music);
+  --color-viz-live: var(--viz-live);
+  --color-viz-other: var(--viz-other);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-thumb: var(--thumb);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-manual: var(--manual);
+  --color-manual-incomplete: var(--manual-incomplete);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-tile: var(--tile);
+
+  --shadow-product: var(--shadow-product);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+    font-optical-sizing: auto;
+    caret-color: var(--primary);
+    scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 26%, transparent);
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  table,
+  time,
+  progress {
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+/* FullCalendar, themed with the app's tokens (the calendar renders its own markup). */
+.mastarr-calendar .fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-neutral-text-color: var(--muted-foreground);
+  --fc-today-bg-color: color-mix(in oklch, var(--primary) 7%, transparent);
+  --fc-list-event-hover-bg-color: var(--accent);
+  --fc-now-indicator-color: var(--destructive);
+  --fc-event-bg-color: transparent;
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: var(--foreground);
+  --fc-small-font-size: 0.75rem;
+  font-size: 0.8125rem;
+}
+.mastarr-calendar .fc .fc-scrollgrid {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.mastarr-calendar .fc .fc-col-header-cell-cushion,
+.mastarr-calendar .fc .fc-daygrid-day-number,
+.mastarr-calendar .fc .fc-list-day-text,
+.mastarr-calendar .fc .fc-list-day-side-text {
+  color: var(--muted-foreground);
+  font-weight: 500;
+  text-decoration: none;
+}
+/* Today: a thicker box in the accent (an inset outline paints over the cell's events, not under them) and a larger date */
+.mastarr-calendar .fc .fc-dayGridMonth-view .fc-daygrid-day.fc-day-today {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.mastarr-calendar .fc .fc-day-today .fc-daygrid-day-number,
+.mastarr-calendar .fc .fc-col-header-cell.fc-day-today .fc-col-header-cell-cushion {
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.mastarr-calendar .fc .fc-daygrid-event,
+.mastarr-calendar .fc .fc-timegrid-event {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  margin: 1px 2px;
+}
+.mastarr-calendar .fc .fc-timegrid-event .fc-event-main {
+  padding: 0;
+}
+.mastarr-calendar .fc .fc-list-event td {
+  border-color: var(--border);
+}
+.mastarr-calendar .fc .fc-list-event-graphic,
+.mastarr-calendar .fc .fc-list-event-dot {
+  display: none;
+}
+.mastarr-calendar .fc .fc-daygrid-more-link {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.mastarr-calendar .fc .fc-popover {
+  background: var(--popover);
+  border-color: var(--border);
+  border-radius: var(--radius-md);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Skeleton placeholders breathe: an opacity pulse the compositor runs (a sweeping gradient repainted every
+   placeholder on every frame). */
+@keyframes shimmer {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility shimmer {
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+/* Discover's Blockbusters row, a Hollywood marquee (pages/discover/Marquee.tsx). The bulbs chase clockwise in three
+   phases, each warming up and cooling down like a filament, in the occasion's colors (Friday the 13th's bad bulbs
+   flicker and a few are out; Halloween's don't chase at all, below); the letterboard and the posters' board are backlit. When the row folds away (data-lit="false") the lights go out; they come back on with a flicker. */
+.marquee-board {
+  background: radial-gradient(120% 160% at 50% 45%, #fffcf3 0%, #f6eedb 55%, #e6d8b9 100%);
+}
+
+
+@keyframes marquee-chase {
+  0%,
+  26% {
+    opacity: 0.12;
+  }
+  33.3%,
+  93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+
+.marquee-phase {
+  animation: marquee-chase 2.3s linear infinite;
+}
+.marquee-phase:nth-child(2) {
+  animation-delay: -1.533s;
+}
+.marquee-phase:nth-child(3) {
+  animation-delay: -0.767s;
+}
+/* Settings > Extras > Chasing lights off: every bulb stays lit */
+.marquee[data-steady] .marquee-phase {
+  animation: none;
+  opacity: 1;
+}
+/* Scrolled out of sight (Marquee.tsx): the lights and decorations hold where they are until it's back */
+.marquee[data-paused],
+.marquee[data-paused] *,
+.marquee[data-paused] *::before,
+.marquee[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes marquee-power {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.25;
+  }
+  34% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.55;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes marquee-tube {
+  0% {
+    opacity: 0.78;
+  }
+  10% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.6;
+  }
+  30% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.4;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.marquee-lit {
+  animation: marquee-power 0.9s 0.15s backwards;
+}
+.marquee-tube {
+  opacity: 0;
+  animation: marquee-tube 0.9s 0.15s backwards;
+}
+.marquee[data-lit="false"] .marquee-lit {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.25s ease-out;
+}
+.marquee[data-lit="false"] .marquee-tube {
+  opacity: 0.78;
+  animation: none;
+  transition: opacity 0.25s ease-out;
+}
+@keyframes marquee-flicker {
+  0%,
+  6%,
+  10%,
+  40%,
+  53%,
+  76%,
+  82%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.2;
+  }
+  43% {
+    opacity: 0.1;
+  }
+  46% {
+    opacity: 0.9;
+  }
+  49% {
+    opacity: 0.3;
+  }
+  79% {
+    opacity: 0.5;
+  }
+}
+
+.marquee-faulty {
+  animation: marquee-flicker 2.3s linear infinite;
+}
+
+.marquee[data-lit="false"] :is(.marquee-phase, .marquee-faulty, .marquee-sputter, .marquee-brownout) {
+  animation-play-state: paused;
+}
+
+/* Halloween's sign has gone to seed: its bulbs stay on, but a few sputter, each in one of three rhythms (a buzzing
+   burst, a long drop-out, a slow fade and catch), and every so often the whole sign browns out. Grime streaks the
+   fascia and the boards have yellowed. */
+.marquee-sputter {
+  animation-timing-function: steps(1, end);
+  animation-iteration-count: infinite;
+}
+.marquee-sputter-0 {
+  animation-name: marquee-sputter-buzz;
+}
+.marquee-sputter-1 {
+  animation-name: marquee-sputter-drop;
+}
+.marquee-sputter-2 {
+  animation-name: marquee-sputter-fade;
+  animation-timing-function: ease-in-out;
+}
+@keyframes marquee-sputter-buzz {
+  0%,
+  58%,
+  100% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.15;
+  }
+  62% {
+    opacity: 0.8;
+  }
+  64% {
+    opacity: 0.05;
+  }
+  67% {
+    opacity: 0.7;
+  }
+  69% {
+    opacity: 0.2;
+  }
+  72% {
+    opacity: 0.9;
+  }
+}
+@keyframes marquee-sputter-drop {
+  0%,
+  30%,
+  100% {
+    opacity: 0.85;
+  }
+  32%,
+  71% {
+    opacity: 0.04;
+  }
+  73% {
+    opacity: 0.6;
+  }
+  75% {
+    opacity: 0.1;
+  }
+  78% {
+    opacity: 0.85;
+  }
+}
+@keyframes marquee-sputter-fade {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+  45% {
+    opacity: 0.12;
+  }
+  52% {
+    opacity: 0.55;
+  }
+  56% {
+    opacity: 0.25;
+  }
+}
+.marquee-brownout {
+  animation: marquee-brownout 13s linear infinite;
+}
+@keyframes marquee-brownout {
+  0%,
+  71%,
+  79%,
+  100% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.45;
+  }
+  74% {
+    opacity: 0.8;
+  }
+  75% {
+    opacity: 0.35;
+  }
+  77% {
+    opacity: 0.7;
+  }
+}
+.marquee-neglected .marquee-fascia {
+  background-image:
+    linear-gradient(180deg, rgb(70 40 18 / 0%) 55%, rgb(70 40 18 / 38%) 100%),
+    repeating-linear-gradient(90deg, transparent 0 37px, rgb(110 62 25 / 16%) 37px 41px, transparent 41px 83px, rgb(90 50 20 / 10%) 83px 85px);
+}
+.marquee-neglected .marquee-board {
+  background:
+    radial-gradient(38% 60% at 18% 30%, rgb(140 100 40 / 22%), transparent 70%),
+    radial-gradient(30% 45% at 82% 70%, rgb(120 80 30 / 20%), transparent 70%),
+    radial-gradient(14% 30% at 55% 15%, rgb(90 60 20 / 18%), transparent 70%),
+    radial-gradient(120% 160% at 50% 45%, #f1e3bf 0%, #e0cc9c 55%, #c4a874 100%);
+}
+
+/* What an occasion hangs on the marquee (pages/discover/MarqueeDecorations.tsx). Each particle's speed, delay, sway
+   (--drift) and spin come from the component; --travel is the sign's height. */
+.marquee-fall,
+.marquee-rise {
+  position: absolute;
+  top: -20px;
+  animation-name: marquee-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.marquee-rise {
+  top: auto;
+  bottom: -20px;
+  animation-name: marquee-rise;
+}
+
+@keyframes marquee-fall {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  50% {
+    transform: translate(var(--drift), calc(var(--travel) / 2)) rotate(calc(var(--spin) / 2));
+  }
+  to {
+    transform: translate(0, var(--travel)) rotate(var(--spin));
+  }
+}
+
+@keyframes marquee-rise {
+  from {
+    transform: translate(0, 0) scale(0.7);
+  }
+  50% {
+    transform: translate(var(--drift), calc(var(--travel) / -2)) scale(1);
+  }
+  to {
+    transform: translate(0, calc(var(--travel) * -1)) scale(0.85);
+  }
+}
+
+/* December: the drift on top grows over the first couple of minutes, up from the sign's top edge (--edge) and down over
+   it; the icicles under the sign lengthen with it, and the longest drip now and then */
+.marquee-snowcap {
+  transform-origin: 50% var(--edge, 100%);
+  animation: marquee-snow-build 90s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+.marquee-icicles {
+  transform-origin: top;
+  animation: marquee-snow-build 90s cubic-bezier(0.2, 0.6, 0.4, 1) both;
+}
+@keyframes marquee-snow-build {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.marquee-drip {
+  transform-box: fill-box;
+  transform-origin: center top;
+  opacity: 0;
+  animation: marquee-drip 9s linear infinite;
+}
+@keyframes marquee-drip {
+  0%,
+  76% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  80% {
+    opacity: 0.9;
+    transform: scale(0.45);
+    animation-timing-function: ease-out;
+  }
+  92% {
+    opacity: 0.95;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.85, 1.3);
+  }
+}
+
+/* Independence Day and Canada Day: fireworks, each spark flying out along --angle and fading */
+.marquee-spark {
+  opacity: 0;
+  animation: marquee-spark 4.5s ease-out infinite;
+}
+@keyframes marquee-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(0) scale(1);
+  }
+  22% {
+    opacity: 0.9;
+    transform: rotate(var(--angle)) translateX(46px) scale(0.8);
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(56px) translateY(10px) scale(0.3);
+  }
+}
+
+/* May the 4th */
+.marquee-twinkle {
+  animation: marquee-twinkle 3s ease-in-out infinite;
+}
+@keyframes marquee-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+}
+
+/* Back to the Future Day: the DeLorean's fire trails */
+.marquee-flame {
+  background: linear-gradient(90deg, transparent, #ff6a00 12%, #ffd23f 40%, #ff3d00 75%, transparent);
+  box-shadow: 0 0 10px #ff6a00;
+  animation: marquee-flame 0.6s ease-in-out infinite alternate;
+}
+@keyframes marquee-flame {
+  from {
+    opacity: 0.65;
+    transform: scaleY(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.25);
+  }
+}
+
+/* Movie Match (pages/watchnow/MovieMatch.tsx): its own romantic look, rose on wine with a script font, the one window
+   outside the marquee with colors of its own. Hearts drift up behind it and burst from "Watch this". */
+.love {
+  background: radial-gradient(120% 90% at 50% -10%, #7a1f4a 0%, #3a0c24 45%, #1a0510 100%);
+  color: #fff5f8;
+}
+.love-script {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.love-chip {
+  border-color: rgb(255 182 206 / 35%);
+  background: rgb(255 255 255 / 4%);
+  color: #ffe4ec;
+}
+.love-chip:hover {
+  background: rgb(255 156 198 / 14%);
+}
+.love-chip-on,
+.love-chip-on:hover {
+  border-color: transparent;
+  background: #ff2d7d;
+  color: #fff;
+}
+.love-button {
+  background: linear-gradient(180deg, #ff4d8d, #e0185f);
+  color: #fff;
+  box-shadow: 0 6px 24px rgb(255 45 125 / 35%);
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+}
+.love-button:hover {
+  filter: brightness(1.08);
+}
+.love-button:active,
+.love-ghost:active {
+  transform: scale(0.95);
+}
+.love-ghost {
+  border: 1px solid rgb(255 182 206 / 35%);
+  color: #ffe4ec;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.love-ghost:hover {
+  background: rgb(255 156 198 / 12%);
+}
+.love-glow {
+  box-shadow:
+    0 0 0 1px rgb(255 156 198 / 30%),
+    0 12px 40px rgb(255 45 125 / 35%);
+}
+.love-float {
+  opacity: 0;
+  animation-name: love-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes love-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  15% {
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate(var(--drift), -55vh) scale(1);
+  }
+  85% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -110vh) scale(0.85);
+  }
+}
+.love-burst {
+  opacity: 0;
+  animation: love-burst 2s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+@keyframes love-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1);
+  }
+}
+.love-beat {
+  animation: love-beat 1.2s ease-in-out infinite;
+}
+@keyframes love-beat {
+  0%,
+  100% {
+    scale: 1;
+  }
+  15% {
+    scale: 1.18;
+  }
+  30% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.12;
+  }
+}
+.love-pop {
+  animation: love-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes love-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* The DVD screensaver's confetti (components/layout/Extras.tsx). */
+.confetti {
+  animation: confetti-burst 1.8s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes confetti-burst {
+  from {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+/* Watch Now's roulette wheel (pages/watchnow/Roulette.tsx): the script moves the turning part and the ivory ball. The
+   turning part gets a layer of its own only while it spins (at rest it's drawn sharp again), the ball always (it's
+   tiny), and the light on the wheel stays put above both. */
+.roulette-rotor[data-spinning] {
+  will-change: transform;
+}
+.roulette-ball {
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f1ecdf 45%, #c9c0aa 85%, #9b937f 100%);
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 55%);
+  will-change: transform;
+}
+.roulette-gloss {
+  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 55%);
+}
+
+/* Seven clicks on the logo (components/layout/shared.tsx): it spins like a reel on a projector, slowing to a stop. */
+.logo-reel {
+  animation: logo-reel 1.6s cubic-bezier(0.15, 0.6, 0.25, 1) both;
+}
+@keyframes logo-reel {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(1440deg);
+  }
+}
+
+/* A title's Glow Up (components/layout/Celebrations.tsx): the old resolution steps aside, the new one shines in. */
+.glow-up-before {
+  animation: glow-up-before 0.9s 0.3s ease-out both;
+}
+.glow-up-after {
+  background-image: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 55%) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation:
+    glow-up-after 0.6s 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    glow-up-shine 1.4s 1.2s ease-in-out 2;
+}
+.glow-up-spark {
+  animation: glow-up-spark 1.6s ease-in-out 3;
+}
+@keyframes glow-up-before {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+}
+@keyframes glow-up-after {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes glow-up-shine {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+@keyframes glow-up-spark {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(18deg) scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer,
+  .marquee-phase,
+  .marquee-faulty,
+  .marquee-sputter,
+  .marquee-brownout,
+  .marquee-lit,
+  .marquee-tube,
+  .marquee-snowcap,
+  .marquee-icicles,
+  .marquee-twinkle,
+  .marquee-flame,
+  .logo-reel,
+  .glow-up-before,
+  .glow-up-after,
+  .glow-up-spark {
+    animation: none;
+  }
+  .marquee-fall,
+  .marquee-rise,
+  .marquee-spark,
+  .marquee-drip,
+  .love-float,
+  .love-burst {
+    display: none;
+  }
+  .love-beat,
+  .love-pop {
+    animation: none;
+  }
+}
+
+/* A poster's tray (PosterBits PosterTray): its marks shrink on a narrow card (Similar's ten across a small window) */
+.poster-tray {
+  container-type: inline-size;
+}
+@container (max-width: 112px) {
+  .poster-tray > [role="img"],
+  .poster-tray > div > button {
+    width: 16px;
+    height: 16px;
+  }
+  .poster-tray svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/* Tables that fit their columns (Server Stats, Recycle Bin): every column is as wide as its widest cell and stays on
+   one line, so nothing in it is cut off, and the `fill` column (the title) takes the room that's left, truncating
+   only when the row can't hold everything. A utility on a column (a w-40 for a bar) still sets its width; a cell
+   with long free text caps itself with an inner `max-w-* truncate`. */
+@layer components {
+  .fit-table {
+    width: 100%;
+  }
+  .fit-table :is(th, td) {
+    width: 1px;
+    white-space: nowrap;
+  }
+  .fit-table :is(th, td).fill {
+    width: 100%;
+    max-width: 0;
+  }
+}
+
+/* A poster's info panel (PosterBits InfoButton): as tall as the poster and its tray, it fades in where it sits beside
+   the card and fades out again; it never moves. It rests at opacity 0 and only the fade shows it, because Radix draws
+   the panel for a frame with its animation turned off while it measures where to put it (a visible panel flashed
+   there, over the card). */
+.poster-info {
+  height: var(--radix-popper-anchor-height);
+  scrollbar-width: thin;
+  opacity: 0;
+  animation: poster-info-out 160ms ease-in both;
+}
+.poster-info[data-state="open"] {
+  animation: poster-info-in 200ms ease-out both;
+}
+
+@keyframes poster-info-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes poster-info-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-info,
+  .poster-info[data-state="open"] {
+    animation-duration: 1ms;
+  }
+}
+
+/* Achievements (pages/dashboard/Achievements.tsx): an earned one is a gold foil seal, its serrated edge the stamp's
+   clip-path. The edge is brushed metal (a conic sweep catches the light at two angles), the raised face lit from the
+   top left, a dotted ring pressed into it, and the icon engraved: dark, with a highlight under its lower edge. One not
+   earned yet is the same seal, blank. */
+.stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.stamp::before,
+.stamp::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+}
+.stamp::before {
+  inset: 11%;
+}
+.stamp::after {
+  inset: 19%;
+}
+.stamp > svg {
+  position: relative;
+  z-index: 1;
+  width: 40%;
+  height: 40%;
+}
+.stamp-gold {
+  background: conic-gradient(from 215deg, #7d5810, #f3d77c 12%, #a9791d 26%, #fff1bd 40%, #9a6c15 55%, #e9c45c 70%, #8a6212 84%, #f6dd8c 94%, #7d5810);
+  color: #5a3d06;
+}
+.stamp-gold::before {
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 250 225 / 0.9), rgb(255 250 225 / 0) 36%),
+    linear-gradient(140deg, #fae6a0 0%, #dcb049 32%, #a97a1a 54%, #ecca68 74%, #b2842a 100%);
+  border: 1px solid rgb(96 66 8 / 0.5);
+}
+.stamp-gold::after {
+  border: 1px dotted rgb(96 66 8 / 0.55);
+}
+.stamp-gold > svg {
+  filter: drop-shadow(0 1px 0 rgb(255 240 190 / 0.8));
+}
+.stamp-blank {
+  background: var(--color-secondary);
+  color: color-mix(in oklab, var(--color-muted-foreground) 75%, transparent);
+}
+.stamp-blank::before {
+  border: 1px solid var(--color-border);
+}
+.stamp-blank::after {
+  border: 1px dotted var(--color-border);
+}
+
+/* Right-to-left languages (Arabic, Urdu, Persian; i18n sets data-script): the layout stays as it is, and each line of
+   text runs in its own script's direction. Alignment stays left (an inherited `left`, not `start`, which plaintext
+   would turn right), so headings line up with everything else; text-center and text-right still win. */
+:root[data-script="rtl"] body {
+  text-align: left;
+}
+:root[data-script="rtl"] :is(p, h1, h2, h3, h4, label, li, td, th, dt, dd, button, a, span) {
+  unicode-bidi: plaintext;
+}
+
+/* The dashboard's Live tile: a hairline instrument grid that fades out from the chart's corner. */

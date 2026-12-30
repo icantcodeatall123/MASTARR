@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#161617" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Edge and Chrome can install Mastarr as an app: its own window and taskbar icon -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>Mastarr</title>
+    <script>
+      // Apply the saved theme and colour before first paint to avoid a flash.
+      (function () {
+        try {
+          var pref = localStorage.getItem("mastarr.theme") || "dark";
+          var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+          var palette = localStorage.getItem("mastarr.palette");
+          if (palette && palette !== "blue") document.documentElement.dataset.palette = palette;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

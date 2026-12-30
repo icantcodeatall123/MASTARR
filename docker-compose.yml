@@ -1,0 +1,49 @@
+# Mastarr: one container. Copy .env.example to .env (everything in it is optional), then `docker compose up -d --build`.
+# Your torrent client (qBittorrent, Transmission or Deluge) runs wherever it runs now; Mastarr connects to its web UI.
+# From the container, host.docker.internal is the computer Docker runs on.
+#
+# Media on a NAS: add the share in Mastarr (Settings > NAS) and it mounts it itself, shown as its drive letter.
+# Media on this computer: DATA_PATH is mounted at /data.
+
+name: mastarr
+
+services:
+  mastarr:
+    build: .
+    image: mastarr:latest
+    container_name: mastarr
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      MASTARR_LOG_LEVEL: ${MASTARR_LOG_LEVEL:-info}
+      MASTARR_SECURE_COOKIES: ${MASTARR_SECURE_COOKIES:-false}
+      DATA_SHOWN_AS: ${DATA_SHOWN_AS:-}
+      INDEXER_PROXY: ${INDEXER_PROXY:-}
+    # A ceiling, so Mastarr can't hold the machine's memory: without one, Linux keeps every media file Mastarr has read
+    # cached in Docker's VM (on Windows and macOS that VM's memory isn't readily given back). Mastarr itself uses a few
+    # hundred MB; the rest of the ceiling is that file cache, which Linux trims to stay under it.
+    mem_limit: ${MASTARR_MEMORY:-2g}
+    cpus: ${MASTARR_CPUS:-4}
+    ports:
+      - "${MASTARR_PORT:-5656}:5656"
+    volumes:
+      # Mastarr's database, logs and caches: a Docker volume (SQLite needs a Linux filesystem; a Windows or macOS folder
+      # mounted here makes it slow or stuck). On Linux, CONFIG_PATH can be a folder instead.
+      - ${CONFIG_PATH:-config}:/config
+      - ${DATA_PATH:-./media}:/data
+    # Settings > NAS: Mastarr mounts SMB and NFS shares itself
+    cap_add:
+      - SYS_ADMIN
+      - DAC_READ_SEARCH
+    security_opt:
+      - apparmor:unconfined
+    extra_hosts:
+      # Linux: let host.docker.internal reach the host, as Docker Desktop does on Windows and macOS
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  config:

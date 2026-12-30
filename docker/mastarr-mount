@@ -1,0 +1,41 @@
+#!/bin/sh
+# The one command Mastarr may run as root (/etc/sudoers.d/mastarr): mount and unmount network shares under /nas
+# (Settings > NAS, mastarr/nas.py). Anything else is refused.
+#   mastarr-mount mount cifs|nfs SOURCE /nas/<letter> OPTIONS
+#   mastarr-mount umount /nas/<letter>
+set -eu
+
+target_ok() {
+    case "$1" in
+        /nas/[A-Z] | /nas/.test-[0-9a-f]*) ;;
+        *) echo "mastarr-mount: the folder must be /nas/<letter>" >&2; exit 2 ;;
+    esac
+    case "$1" in *..* | */*/*/*) echo "mastarr-mount: the folder must be /nas/<letter>" >&2; exit 2 ;; esac
+}
+
+case "${1:-}" in
+    mount)
+        [ "$#" -eq 5 ] || { echo "mastarr-mount: mount TYPE SOURCE TARGET OPTIONS" >&2; exit 2; }
+        type="$2" source="$3" target="$4" options="$5"
+        case "$type" in cifs | nfs) ;; *) echo "mastarr-mount: cifs or nfs" >&2; exit 2 ;; esac
+        target_ok "$target"
+        # a login only from Mastarr's own credentials files
+        case ",$options," in
+            *,credentials=*)
+                case ",$options," in *,credentials=/run/mastarr/nas-*) ;; *) echo "mastarr-mount: credentials only from /run/mastarr" >&2; exit 2 ;; esac
+                ;;
+        esac
+        mkdir -p "$target"
+        exec mount -t "$type" -o "$options" "$source" "$target"
+        ;;
+    umount)
+        [ "$#" -eq 2 ] || { echo "mastarr-mount: umount TARGET" >&2; exit 2; }
+        target_ok "$2"
+        if mountpoint -q "$2"; then umount "$2" || umount -l "$2"; fi
+        case "$2" in /nas/.test-*) rmdir "$2" 2>/dev/null || true ;; esac
+        ;;
+    *)
+        echo "mastarr-mount: mount or umount" >&2
+        exit 2
+        ;;
+esac

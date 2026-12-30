@@ -1,0 +1,42 @@
+reference/
+
+.env
+config/
+data/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+backend/.venv/
+backend/build/
+
+frontend/node_modules/
+frontend/dist/
+
+# A machine's own additions to docker-compose.yml
+docker-compose.override.yml*
+
+# Builds and tool caches
+dist/
+.ruff_cache/
+.claude/settings.local.json
+
+.impeccable/
+
+# media next to docker-compose.yml (DATA_PATH default)
+media/
+# backups of .env
+.env.*
+!.env.example
+
+# The owner's Supabase keys and helpers (service-role key included): never committed, never in the build context
+SUPABASE DATABASE ITEMS/
+
+# Private notes and tool folders: this repository is public
+CLAUDE.local.md
+AGENTS.md
+.codex/
+docs/private/
+docs/SPEC*.md
+PRODUCT.md

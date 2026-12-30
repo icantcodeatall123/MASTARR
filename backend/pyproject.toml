@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mastarr"
+version = "0.2.0"
+description = "Self-hosted media automation: indexers, movies, TV and requests in one app"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    # the fast parts of uvicorn[standard] (no websockets or file watching: the UI uses SSE)
+    "httptools>=0.6",
+    "uvloop>=0.19; sys_platform != 'win32'",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "apscheduler>=3.10,<4",
+    "httpx>=0.27",
+    "regex>=2024.5.15",
+    "cryptography>=42",
+    "argon2-cffi>=23.1",
+    "beautifulsoup4>=4.12",
+    "html5lib>=1.1",
+    "pyyaml>=6.0",
+    "certifi>=2024.2.2",
+    # media info (codecs, HDR, audio, subtitles); the wheels bundle the MediaInfo library
+    "pymediainfo>=7.0",
+    # Library > Posters: artwork, overlays and text drawn into custom posters
+    "pillow>=10.4",
+    # JSON several times faster: the database's JSON columns, the library lists, path rewriting
+    "orjson>=3.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+]
+
+[tool.setuptools.packages.find]
+include = ["mastarr*"]
+
+[tool.setuptools.package-data]
+mastarr = ["py.typed", "migrations/env.py", "migrations/script.py.mako", "migrations/versions/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+filterwarnings = [
+    # Starlette's TestClient now prefers the httpx2 package; httpx (which the app itself uses) still works for it.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:UserWarning",
+    # Deliberate in the Cardigann engine (parse_xml), filtered there too; pytest resets filters per test.
+    "ignore::bs4.XMLParsedAsHTMLWarning:mastarr.indexers.cardigann.selectors",
+]
